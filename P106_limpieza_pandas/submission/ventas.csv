@@ -1,0 +1,18 @@
+supplier_id,supplier,country,city,purchase_date,amount,discount,weight,units,unit_price,contact_email
+3,Grupo Éxito S.A.,COL,Medellín,2026-04-04,480.0,0.2,12.0,1.0,,compras4@empresa.com
+9,oracle colombia ltda.,COL,Bogotá,2026-02-10,,0.0,,10.0,210000.0,sin correo
+15,Telefónica Colombia,COL,Bogotá,2026-08-16,,0.0,,1.0,,compras16@empresa.com
+21,IBM Colombia SAS.,COL,Medellín,2026-06-22,,0.05,,5.0,50000.0,compras2@empresa.com
+27,Ecopetrol S.A.,COL,Bogotá,2026-04-01,,0.1,,2.0,,sin correo
+33,amazon web services colombia,COL,Bogotá,2026-02-07,,0.1,,5.0,250000.0,compras14@empresa.com
+39,Sura S.A.,COL,Medellín,2026-08-13,,0.0,,5.0,,compras20@empresa.com
+45,Cementos Argos SA,COL,Medellín,2026-06-19,,0.15,50.0,5.0,250000.0,sin correo
+51,Schneider Electric,COL,Bogotá,2026-04-25,480.0,0.2,,5.0,,compras12@empresa.com
+57,nutresa s.a.,COL,Medellín,2026-02-04,,0.0,,2.0,1050000.0,compras18@empresa.com
+63,Grupo Éxito S.A.,COL,Medellín,2026-08-10,,0.15,,2.0,,sin correo
+69,Oracle Colombia Ltda.,COL,Bogotá,2026-06-16,,0.1,,1.0,250000.0,compras10@empresa.com
+75,Telefónica Colombia,COL,Bogotá,2026-04-22,,0.1,,5.0,,compras16@empresa.com
+81,ibm colombia s.a.s.,COL,Medellín,2026-02-01,,0.1,,2.0,490000.0,sin correo
+87,Ecopetrol S.A.,COL,Bogotá,2026-08-07,,0.1,2.5,1.0,,compras8@empresa.com
+93,Amazon Web Services Colombia,COL,Bogotá,2026-06-13,,0.15,,1.0,750000.0,compras14@empresa.com
+99,Sura S.A.,COL,Medellín,2026-04-19,,0.05,,2.0,,sin correo

@@ -1,14 +1,13 @@
+from pathlib import Path
+import pandas as pd
+
+
 def pregunta_07():
-    """
-    Para cada valor distinto de la segunda columna (`value`), construya la
-    lista de letras de la primera columna (`letter`) que aparecen con ese
-    valor. Conserve las letras repetidas y el orden en que aparecen en el
-    archivo. Retorne una lista de tuplas `(valor, letras)` ordenada por el
-    valor.
+    data_file = Path(__file__).resolve().parents[1] / "data" / "data.csv.gz"
+    df = pd.read_csv(data_file, sep="\t", header=None, compression="gzip")
 
-    Ejemplo del formato de la respuesta:
-
-        [(0, ["C"]), (1, ["E", "B", "E"]), (2, ["A", "E"]), ...]
-    """
-
-    raise NotImplementedError
+    grouped = (
+        df.groupby(1, sort=True)[0]
+        .apply(lambda s: [str(letter) for letter in s])
+    )
+    return [(int(val), letters) for val, letters in grouped.items()]

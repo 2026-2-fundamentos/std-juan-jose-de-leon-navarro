@@ -1,12 +1,9 @@
+from pathlib import Path
+import pandas as pd
+
+
 def pregunta_02():
-    """
-    Cuente cuántos registros hay para cada letra de la primera columna
-    (`letter`). Retorne una lista de tuplas `(letra, cantidad)` ordenada
-    alfabéticamente por la letra.
-
-    Ejemplo del formato de la respuesta:
-
-        [("A", 8), ("B", 7), ("C", 5), ...]
-    """
-
-    raise NotImplementedError
+    data_file = Path(__file__).resolve().parents[1] / "data" / "data.csv.gz"
+    df = pd.read_csv(data_file, sep="\t", header=None, compression="gzip")
+    counts = df.iloc[:, 0].value_counts().sort_index()
+    return [(str(letter), int(count)) for letter, count in counts.items()]

@@ -1,16 +1,22 @@
+from pathlib import Path
+import pandas as pd
+
+
 def pregunta_06():
-    """
-    La quinta columna (`metrics`) contiene pares `clave:valor` separados por
-    comas. Para cada clave, encuentre el valor mínimo y el valor máximo que
-    aparecen en todo el archivo. Retorne una lista de tuplas
-    `(clave, mínimo, máximo)` ordenada alfabéticamente por la clave.
+    data_file = Path(__file__).resolve().parents[1] / "data" / "data.csv.gz"
+    df = pd.read_csv(data_file, sep="\t", header=None, compression="gzip")
 
-    Observe que el orden es mínimo y luego máximo, al contrario de la
-    pregunta 5.
+    pairs = []
+    for cell in df.iloc[:, 4].dropna():
+        for item in str(cell).split(","):
+            item = item.strip()
+            if ":" in item:
+                key, val = item.split(":", 1)
+                pairs.append((key.strip(), int(val.strip())))
 
-    Ejemplo del formato de la respuesta:
-
-        [("aaa", 1, 9), ("bbb", 1, 9), ...]
-    """
-
-    raise NotImplementedError
+    pairs_df = pd.DataFrame(pairs, columns=["key", "val"])
+    grouped = pairs_df.groupby("key", sort=True)["val"].agg(["min", "max"])
+    return [
+        (str(key), int(row["min"]), int(row["max"]))
+        for key, row in grouped.iterrows()
+    ]

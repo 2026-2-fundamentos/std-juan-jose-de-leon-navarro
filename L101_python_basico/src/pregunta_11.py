@@ -1,13 +1,19 @@
+from pathlib import Path
+import pandas as pd
+
+
 def pregunta_11():
-    """
-    La cuarta columna (`codes`) contiene letras minúsculas separadas por
-    comas. Para cada una de esas letras, sume los valores de la segunda
-    columna (`value`) de los registros en los que aparece. Retorne un
-    diccionario `{letra: suma}` con las letras en orden alfabético.
+    data_file = Path(__file__).resolve().parents[1] / "data" / "data.csv.gz"
+    df = pd.read_csv(data_file, sep="\t", header=None, compression="gzip")
 
-    Ejemplo del formato de la respuesta:
+    totals = {}
+    for _, row in df.iterrows():
+        val = int(row.iloc[1])
+        codes_raw = row.iloc[3]
+        if pd.notna(codes_raw) and str(codes_raw).strip():
+            for code in str(codes_raw).split(","):
+                code = code.strip()
+                if code:
+                    totals[code] = totals.get(code, 0) + val
 
-        {"a": 122, "b": 49, "c": 91, ...}
-    """
-
-    raise NotImplementedError
+    return {code: int(totals[code]) for code in sorted(totals)}

@@ -1,51 +1,140 @@
+import json
+import math
+from pathlib import Path
+import re
+import pandas as pd
+
+REQUIRED_COLUMNS = [
+    "supplier_id",
+    "supplier",
+    "country",
+    "city",
+    "purchase_date",
+    "amount",
+    "discount",
+    "weight",
+    "units",
+    "unit_price",
+    "contact_email",
+]
+
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _normalize_col(col: str) -> str:
+    cleaned = str(col).lstrip("\ufeff").strip().lower()
+    return re.sub(r"\s+", "_", cleaned)
+
+
+def _is_missing(val) -> bool:
+    if val is None or pd.isna(val):
+        return True
+    text = str(val)
+    return text.strip() == "" or text.strip().upper() == "N/A"
+
+
+def _is_positive_int_value(val) -> bool:
+    if isinstance(val, bool):
+        return False
+    if isinstance(val, int):
+        return val > 0
+    if isinstance(val, float):
+        return math.isfinite(val) and val.is_integer() and val > 0
+    text = str(val).strip()
+    if re.fullmatch(r"[+-]?\d+", text):
+        return int(text) > 0
+    if re.fullmatch(r"[+-]?\d+\.0+", text):
+        num = float(text)
+        return math.isfinite(num) and num > 0
+    return False
+
+
 def main():
-    """
-    Antes de limpiar o analizar un conjunto de datos, un analista debe
-    documentar qué problemas tiene. En este laboratorio usted no va a limpiar
-    `data/ventas.csv.gz`: va a construir un reporte de calidad que deje evidencia
-    de sus problemas, tal como están en el archivo.
+    base_dir = Path(__file__).resolve().parents[1]
+    data_file = base_dir / "data" / "ventas.csv.gz"
+    report_file = base_dir / "submission" / "data_quality_report.json"
+    report_file.parent.mkdir(parents=True, exist_ok=True)
 
-    Lea `data/ventas.csv.gz` sin modificar sus valores. Para trabajar con los
-    encabezados, normalícelos: páselos a minúsculas, elimine los espacios al
-    inicio y al final (y cualquier marca BOM) y reemplace los espacios
-    internos por `_`. Las columnas requeridas son `supplier_id`, `supplier`,
-    `country`, `city`, `purchase_date`, `amount`, `discount`, `weight`,
-    `units`, `unit_price` y `contact_email`.
+    df = pd.read_csv(
+        data_file,
+        compression="gzip",
+        dtype=str,
+        keep_default_na=False,
+    )
 
-    Escriba el reporte en `submission/data_quality_report.json` con estas
-    claves:
+    normalized_cols = [_normalize_col(col) for col in df.columns]
+    df.columns = normalized_cols
 
-    - `row_count`: cantidad de filas de datos.
-    - `column_count`: cantidad de columnas.
-    - `missing_required_columns`: lista ordenada de columnas requeridas que no
-      están en el archivo.
-    - `unexpected_columns`: lista ordenada de columnas del archivo que no son
-      requeridas.
-    - `duplicate_row_count`: cantidad de filas idénticas a una fila anterior.
-    - `duplicate_supplier_id_row_count`: cantidad de filas cuyo `supplier_id`
-      aparece más de una vez (cuente todas esas filas, no solo las
-      repetidas).
-    - `missing_value_count_by_column`: diccionario con la cantidad de valores
-      faltantes de cada columna. Considere faltantes las celdas vacías y las
-      que contienen `N/A`.
-    - `invalid_email_count`: cantidad de valores de `contact_email` que no
-      tienen la forma `usuario@dominio.extension`.
-    - `invalid_unit_count`: cantidad de valores numéricos de `units` que no son
-      enteros positivos. Los valores faltantes no se cuentan aquí.
-    - `country_values`: lista ordenada de los valores distintos de `country`,
-      escritos exactamente como aparecen en el archivo.
+    required_set = set(REQUIRED_COLUMNS)
+    actual_set = set(normalized_cols)
 
-    La función también debe retornar el reporte como un diccionario.
+    missing_required_columns = sorted(required_set - actual_set)
+    unexpected_columns = sorted(actual_set - required_set)
 
-    Ejemplo del formato del reporte:
+    row_count = int(len(df))
+    column_count = int(len(df.columns))
 
-        {
-          "row_count": 103,
-          "column_count": 11,
-          "missing_required_columns": [],
-          ...
-          "country_values": [" Colombia ", "CO", ...]
-        }
-    """
+    duplicate_row_count = int(df.duplicated(keep="first").sum())
 
-    raise NotImplementedError
+    if "supplier_id" in df.columns:
+        id_counts = df["supplier_id"].value_counts()
+        duplicated_ids = set(id_counts[id_counts > 1].index)
+        duplicate_supplier_id_row_count = int(
+            df["supplier_id"].isin(duplicated_ids).sum()
+        )
+    else:
+        duplicate_supplier_id_row_count = 0
+
+    missing_value_count_by_column = {
+        col: int(sum(_is_missing(v) for v in df[col]))
+        for col in df.columns
+    }
+
+    if "contact_email" in df.columns:
+        invalid_email_count = int(
+            sum(
+                not EMAIL_PATTERN.match(str(v).strip())
+                for v in df["contact_email"]
+            )
+        )
+    else:
+        invalid_email_count = 0
+
+    if "units" in df.columns:
+        invalid_unit_count = 0
+        for v in df["units"]:
+            if _is_missing(v):
+                continue
+            text = str(v).strip()
+            try:
+                num = float(text)
+            except ValueError:
+                continue
+            if math.isfinite(num) and not _is_positive_int_value(text):
+                invalid_unit_count += 1
+    else:
+        invalid_unit_count = 0
+
+    if "country" in df.columns:
+        country_values = sorted({str(v) for v in df["country"]})
+    else:
+        country_values = []
+
+    report = {
+        "row_count": row_count,
+        "column_count": column_count,
+        "missing_required_columns": missing_required_columns,
+        "unexpected_columns": unexpected_columns,
+        "duplicate_row_count": duplicate_row_count,
+        "duplicate_supplier_id_row_count": duplicate_supplier_id_row_count,
+        "missing_value_count_by_column": missing_value_count_by_column,
+        "invalid_email_count": invalid_email_count,
+        "invalid_unit_count": invalid_unit_count,
+        "country_values": country_values,
+    }
+
+    report_file.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    return report

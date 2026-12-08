@@ -1,12 +1,13 @@
+from pathlib import Path
+import pandas as pd
+
+
 def pregunta_08():
-    """
-    Repita la pregunta 7, pero ahora cada lista de letras debe contener cada
-    letra una sola vez y estar ordenada alfabéticamente. Retorne una lista de
-    tuplas `(valor, letras)` ordenada por el valor.
+    data_file = Path(__file__).resolve().parents[1] / "data" / "data.csv.gz"
+    df = pd.read_csv(data_file, sep="\t", header=None, compression="gzip")
 
-    Ejemplo del formato de la respuesta:
-
-        [(0, ["C"]), (1, ["B", "E"]), (2, ["A", "E"]), ...]
-    """
-
-    raise NotImplementedError
+    grouped = (
+        df.groupby(1, sort=True)[0]
+        .apply(lambda s: sorted({str(letter) for letter in s}))
+    )
+    return [(int(val), letters) for val, letters in grouped.items()]

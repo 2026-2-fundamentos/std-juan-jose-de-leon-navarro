@@ -1,14 +1,31 @@
+from pathlib import Path
+import pandas as pd
+
+
 def pregunta_10():
-    """
-    Para cada registro del archivo, en el mismo orden en que aparecen,
-    retorne una tupla con la letra de la primera columna (`letter`), la
-    cantidad de elementos de la cuarta columna (`codes`) y la cantidad de
-    pares de la quinta columna (`metrics`). El resultado es una lista con una
-    tupla por registro.
+    data_file = Path(__file__).resolve().parents[1] / "data" / "data.csv.gz"
+    df = pd.read_csv(data_file, sep="\t", header=None, compression="gzip")
 
-    Ejemplo del formato de la respuesta:
+    result = []
+    for _, row in df.iterrows():
+        letter = str(row.iloc[0])
 
-        [("E", 3, 5), ("A", 3, 4), ("B", 4, 4), ...]
-    """
+        codes_raw = row.iloc[3]
+        if pd.isna(codes_raw) or str(codes_raw).strip() == "":
+            codes_count = 0
+        else:
+            codes_count = len([x for x in str(codes_raw).split(",") if x.strip()])
 
-    raise NotImplementedError
+        metrics_raw = row.iloc[4]
+        if pd.isna(metrics_raw) or str(metrics_raw).strip() == "":
+            metrics_count = 0
+        else:
+            metrics_count = len(
+                [x for x in str(metrics_raw).split(":") if ":" in x]
+                if False
+                else [x for x in str(metrics_raw).split(",") if ":" in x]
+            )
+
+        result.append((letter, int(codes_count), int(metrics_count)))
+
+    return result

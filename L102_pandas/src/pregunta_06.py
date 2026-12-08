@@ -1,12 +1,14 @@
+from pathlib import Path
+import pandas as pd
+
+
 def pregunta_06():
-    """
-    Usando `data/tbl1.tsv`, obtenga los valores distintos de la columna `c4`,
-    conviértalos a mayúsculas y retórnelos como una lista ordenada
-    alfabéticamente.
-
-    Ejemplo del formato de la respuesta:
-
-        ["A", "B", "C", "D", "E", "F", "G"]
-    """
-
-    raise NotImplementedError
+    data_file = Path(__file__).resolve().parents[1] / "data" / "tbl1.tsv"
+    df = pd.read_csv(data_file, sep="\t")
+    tokens = {
+        token.strip().upper()
+        for cell in df["c4"].dropna().astype(str)
+        for token in cell.split(",")
+        if token.strip()
+    }
+    return sorted(tokens)

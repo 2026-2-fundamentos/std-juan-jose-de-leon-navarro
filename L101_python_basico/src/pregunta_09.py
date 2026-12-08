@@ -1,12 +1,17 @@
+from pathlib import Path
+import pandas as pd
+
+
 def pregunta_09():
-    """
-    Cuente cuántas veces aparece cada clave en la quinta columna (`metrics`)
-    de todo el archivo. Retorne un diccionario `{clave: cantidad}` con las
-    claves en orden alfabético.
+    data_file = Path(__file__).resolve().parents[1] / "data" / "data.csv.gz"
+    df = pd.read_csv(data_file, sep="\t", header=None, compression="gzip")
 
-    Ejemplo del formato de la respuesta:
+    counts = {}
+    for cell in df.iloc[:, 4].dropna():
+        for item in str(cell).split(","):
+            item = item.strip()
+            if ":" in item:
+                key = item.split(":", 1)[0].strip()
+                counts[key] = counts.get(key, 0) + 1
 
-        {"aaa": 13, "bbb": 16, "ccc": 23, ...}
-    """
-
-    raise NotImplementedError
+    return {key: int(counts[key]) for key in sorted(counts)}

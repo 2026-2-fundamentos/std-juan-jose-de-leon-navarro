@@ -1,11 +1,8 @@
+from pathlib import Path
+import pandas as pd
+
+
 def pregunta_01():
-    """
-    Calcule la suma de los valores de la segunda columna (`value`) del
-    archivo `data/data.csv.gz` y retorne el resultado como un número entero.
-
-    Ejemplo del formato de la respuesta:
-
-        214
-    """
-
-    raise NotImplementedError
+    data_file = Path(__file__).resolve().parents[1] / "data" / "data.csv.gz"
+    df = pd.read_csv(data_file, sep="\t", header=None, compression="gzip")
+    return int(df.iloc[:, 1].sum())
